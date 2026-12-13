@@ -1,7 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Route } from "./+types/home";
 
 import { Badge, Input } from "../components/atoms";
+import {
+  createPetShowcase,
+  fetchPetsShowcase,
+  type PetItem,
+} from "../services/petsService";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -10,25 +15,22 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-interface PetVitrine {
-  id: number;
-  nome: string;
-  especie: string;
-  cidade: string;
-  adotado: boolean;
-}
-
 export default function Home() {
   const [nome, setNome] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [ativo, setAtivo] = useState(false);
 
-  const [pets, setPets] = useState<PetVitrine[]>([
+  const [pets, setPets] = useState<PetItem[]>([
     { id: 1, nome: "Bento", especie: "Cachorro", cidade: "Serra Talhada - PE", adotado: false },
     { id: 2, nome: "Luna", especie: "Gato", cidade: "Triunfo - PE", adotado: false },
     { id: 3, nome: "Nina", especie: "Coelho", cidade: "Serra Talhada - PE", adotado: true },
   ]);
   const [filtroCidade, setFiltroCidade] = useState("todas");
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   // Valores derivados calculados direto na renderização (sem useState redundante)
   const petsFiltrados =
@@ -37,15 +39,59 @@ export default function Home() {
       : pets.filter((pet) => pet.cidade === filtroCidade);
   const totalDisponiveis = pets.filter((pet) => !pet.adotado).length;
 
-  function adicionarPetExemplo() {
-    const novoPet: PetVitrine = {
-      id: Date.now(),
-      nome: "Julin",
-      especie: "Calopsita",
-      cidade: "Serra Talhada - PE",
-      adotado: false,
+  useEffect(() => {
+    let active = true;
+
+    async function loadPets() {
+      setIsLoading(true);
+      setErrorMessage(null);
+
+      try {
+        const data = await fetchPetsShowcase();
+        if (active) {
+          setPets(data);
+        }
+      } catch (err) {
+        if (active) {
+          setErrorMessage(
+            err instanceof Error ? err.message : "Falha inesperada ao buscar pets."
+          );
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void loadPets();
+
+    return () => {
+      active = false;
     };
-    setPets((prev) => [...prev, novoPet]);
+  }, []);
+
+  async function handleAddPetFromService() {
+    setIsSubmitting(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+
+    try {
+      const novoPet = await createPetShowcase({
+        nome: "Julin",
+        especie: "Calopsita",
+        cidade: "Serra Talhada - PE",
+      });
+
+      setPets((prev) => [...prev, novoPet]);
+      setSuccessMessage(`${novoPet.nome} adicionado com sucesso!`);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Não foi possível adicionar o pet."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function alternarAdocao(id: number) {
@@ -115,7 +161,7 @@ export default function Home() {
         />
       </div>
 
-      {/* Vitrine com estado imutável e valor derivado */}
+      {/* Vitrine com estado imutável, valor derivado e serviço GET/POST */}
       <section className="mt-8 w-full rounded-2xl border border-stone-200 p-4 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -141,13 +187,30 @@ export default function Home() {
 
             <button
               type="button"
-              onClick={adicionarPetExemplo}
-              className="w-full rounded-lg bg-[#E5A93B] px-3 py-2 text-sm font-medium text-[#2B2118] hover:bg-[#d69a2e] sm:w-auto"
+              disabled={isSubmitting}
+              onClick={handleAddPetFromService}
+              className="w-full rounded-lg bg-[#E5A93B] px-3 py-2 text-sm font-medium text-[#2B2118] hover:bg-[#d69a2e] disabled:opacity-60 sm:w-auto"
             >
-              + Adicionar Julin
+              {isSubmitting ? "Adicionando..." : "+ Adicionar Julin"}
             </button>
           </div>
         </div>
+
+        {isLoading && (
+          <p className="mt-3 text-sm text-stone-600">Carregando pets...</p>
+        )}
+
+        {errorMessage && (
+          <p role="alert" className="mt-3 text-sm font-medium text-red-700">
+            {errorMessage}
+          </p>
+        )}
+
+        {successMessage && (
+          <p role="status" className="mt-3 text-sm font-medium text-emerald-800">
+            {successMessage}
+          </p>
+        )}
 
         <ul className="mt-4 flex flex-col gap-3">
           {petsFiltrados.map((pet) => (
