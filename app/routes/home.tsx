@@ -13,17 +13,29 @@ export function meta({}: Route.MetaArgs) {
 export default function Home() {
   const [nome, setNome] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [ativo, setAtivo] = useState(false);
 
   return (
-    <div className="p-6" style={{ fontFamily: 'sans-serif' }}>
-      <h2>Página Inicial</h2>
-      <p>O ambiente de teste está limpo e pronto a ser utilizado.</p>
+    <div className="p-4 sm:p-6 lg:p-8" style={{ fontFamily: "sans-serif" }}>
+      <h1 className="text-xl font-bold sm:text-2xl lg:text-3xl">Página Inicial</h1>
+      <p className="mt-1 text-sm text-stone-600 sm:text-base">
+        O ambiente de teste está limpo e pronto a ser utilizado.
+      </p>
 
       {/* Teste das variações do componente <Badge/> */}
-      <div className="flex gap-2 mt-4">
+     <div className="mt-4 flex flex-wrap gap-2 sm:gap-3">
         <Badge variant="success" label="Disponível" />
         <Badge variant="warning" label="Médio Porte" />
         <Badge variant="neutral">Cachorro</Badge>
+        <div className="mt-4">
+          <button
+            type="button"
+            onClick={() => setAtivo((prev) => !prev)}
+            className="w-full rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white sm:w-auto"
+          >
+            {ativo ? "Selecionado" : "Ação responsiva"}
+          </button>
+        </div>
       </div>
 
       {/* Teste do Input */}
