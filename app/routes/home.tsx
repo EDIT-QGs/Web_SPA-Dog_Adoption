@@ -26,6 +26,10 @@ export default function Home() {
     { id: 3, nome: "Nina", especie: "Coelho", cidade: "Serra Talhada - PE", adotado: true },
   ]);
   const [filtroCidade, setFiltroCidade] = useState("todas");
+  const [novoNome, setNovoNome] = useState("");
+  const [novaEspecie, setNovaEspecie] = useState("Cachorro");
+  const [novaCidade, setNovaCidade] = useState("Serra Talhada - PE");
+  const [formError, setFormError] = useState<string | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -104,6 +108,46 @@ export default function Home() {
 
   function removerPet(id: number) {
     setPets((prev) => prev.filter((pet) => pet.id !== id));
+  }
+
+  async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const nomeLimpo = novoNome.trim();
+    const especieLimpa = novaEspecie.trim();
+    const cidadeLimpa = novaCidade.trim();
+
+    if (!nomeLimpo || !especieLimpa || !cidadeLimpa) {
+      setFormError("Preencha nome, espécie e cidade do pet.");
+      return;
+    }
+
+    setFormError(null);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setIsSubmitting(true);
+
+    try {
+      const petCriado = await createPetShowcase({
+        nome: nomeLimpo,
+        especie: especieLimpa,
+        cidade: cidadeLimpa,
+      });
+
+      setPets((prev) => [...prev, petCriado]);
+      setSuccessMessage(`${petCriado.nome} cadastrado com sucesso!`);
+
+      // Limpa os campos apenas após sucesso
+      setNovoNome("");
+      setNovaEspecie("Cachorro");
+      setNovaCidade("Serra Talhada - PE");
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Erro ao cadastrar pet."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -185,14 +229,6 @@ export default function Home() {
               <option value="Triunfo - PE">Triunfo - PE</option>
             </select>
 
-            <button
-              type="button"
-              disabled={isSubmitting}
-              onClick={handleAddPetFromService}
-              className="w-full rounded-lg bg-[#E5A93B] px-3 py-2 text-sm font-medium text-[#2B2118] hover:bg-[#d69a2e] disabled:opacity-60 sm:w-auto"
-            >
-              {isSubmitting ? "Adicionando..." : "+ Adicionar Julin"}
-            </button>
           </div>
         </div>
 
@@ -211,6 +247,85 @@ export default function Home() {
             {successMessage}
           </p>
         )}
+
+        <form
+        onSubmit={handleFormSubmit}
+        noValidate
+        className="mt-4 flex flex-col gap-3 rounded-xl border border-stone-200 bg-stone-50/60 p-4"
+      >
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <label htmlFor="pet-nome" className="block text-xs font-semibold text-stone-800">
+              Nome do pet
+            </label>
+            <input
+              id="pet-nome"
+              type="text"
+              value={novoNome}
+              aria-invalid={Boolean(formError && !novoNome.trim())}
+              aria-describedby={formError ? "pet-form-error" : undefined}
+              placeholder="Ex: Julin"
+              onChange={(e) => {
+                setNovoNome(e.target.value);
+                if (formError) setFormError(null);
+              }}
+              className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="pet-especie" className="block text-xs font-semibold text-stone-800">
+              Espécie
+            </label>
+            <input
+              id="pet-especie"
+              type="text"
+              value={novaEspecie}
+              aria-invalid={Boolean(formError && !novaEspecie.trim())}
+              aria-describedby={formError ? "pet-form-error" : undefined}
+              onChange={(e) => {
+                setNovaEspecie(e.target.value);
+                if (formError) setFormError(null);
+              }}
+              className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="pet-cidade" className="block text-xs font-semibold text-stone-800">
+              Cidade
+            </label>
+            <input
+              id="pet-cidade"
+              type="text"
+              value={novaCidade}
+              aria-invalid={Boolean(formError && !novaCidade.trim())}
+              aria-describedby={formError ? "pet-form-error" : undefined}
+              onChange={(e) => {
+                setNovaCidade(e.target.value);
+                if (formError) setFormError(null);
+              }}
+              className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+            />
+          </div>
+        </div>
+
+        {formError && (
+          <p id="pet-form-error" role="alert" className="text-xs font-medium text-red-700">
+            {formError}
+          </p>
+        )}
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full rounded-lg bg-[#E5A93B] px-4 py-2 text-sm font-medium text-[#2B2118] hover:bg-[#d69a2e] disabled:opacity-60 sm:w-auto"
+          >
+            {isSubmitting ? "Salvando..." : "Cadastrar pet"}
+          </button>
+        </div>
+      </form>
 
         <ul className="mt-4 flex flex-col gap-3">
           {petsFiltrados.map((pet) => (
