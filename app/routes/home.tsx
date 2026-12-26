@@ -2,14 +2,13 @@ import { useEffect, useState } from "react";
 import type { Route } from "./+types/home";
 
 import { Badge, Input } from "../components/atoms";
+import { ProfileTypeCard } from "../components/molecules";
+import { HeroSection } from "../components/organisms";
 import {
   createPetShowcase,
   fetchPetsShowcase,
   type PetItem,
 } from "../services/petsService";
-import { Badge , Input } from "../components/atoms";
-import { ProfileTypeCard } from "../components/molecules";
-import { HeroSection } from "../components/organisms";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -22,6 +21,7 @@ export default function Home() {
   const [nome, setNome] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [ativo, setAtivo] = useState(false);
+  const [perfilSelecionado, setPerfilSelecionado] = useState<string>("adotante");
 
   const [pets, setPets] = useState<PetItem[]>([
     { id: 1, nome: "Bento", especie: "Cachorro", cidade: "Serra Talhada - PE", adotado: false },
@@ -78,29 +78,6 @@ export default function Home() {
     };
   }, []);
 
-  async function handleAddPetFromService() {
-    setIsSubmitting(true);
-    setErrorMessage(null);
-    setSuccessMessage(null);
-
-    try {
-      const novoPet = await createPetShowcase({
-        nome: "Julin",
-        especie: "Calopsita",
-        cidade: "Serra Talhada - PE",
-      });
-
-      setPets((prev) => [...prev, novoPet]);
-      setSuccessMessage(`${novoPet.nome} adicionado com sucesso!`);
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "Não foi possível adicionar o pet."
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
   function alternarAdocao(id: number) {
     setPets((prev) =>
       prev.map((pet) =>
@@ -154,15 +131,7 @@ export default function Home() {
   }
 
   return (
-    <div className="w-full p-4 sm:p-6 lg:p-8" style={{ fontFamily: "sans-serif" }}>
-      <h1 className="text-xl font-bold sm:text-2xl lg:text-3xl">Página Inicial</h1>
-      <p className="mt-1 text-sm text-stone-600 sm:text-base">
-        O ambiente de teste está limpo e pronto a ser utilizado.
-      </p>
-  const [perfilSelecionado, setPerfilSelecionado] = useState<string>("adotante");
-
-  return (
-    <div className="p-6" style={{ fontFamily: 'sans-serif' }}>
+    <div className="w-full" style={{ fontFamily: "sans-serif" }}>
       {/* Teste do Organismo Principal: HeroSection */}
       <HeroSection
         onPrimaryClick={() => console.log("Clicou em: Quero encontrar meu pet")}
@@ -170,7 +139,7 @@ export default function Home() {
       />
 
       {/* Teste da Molécula Base: ProfileTypeCard */}
-      <div className="my-8">
+      <div className="my-8 p-10">
         <h2 className="text-lg font-bold text-stone-900">
           Como você deseja continuar?
         </h2>
@@ -198,8 +167,11 @@ export default function Home() {
           />
         </div>
       </div>
-      <h2>Página Inicial</h2>
-      <p>O ambiente de teste está limpo e pronto a ser utilizado.</p>
+
+      <h1 className="text-xl font-bold sm:text-2xl lg:text-3xl">Página Inicial</h1>
+      <p className="mt-1 text-sm text-stone-600 sm:text-base">
+        O ambiente de teste está limpo e pronto a ser utilizado.
+      </p>
 
       {/* Teste das variações do componente <Badge/> */}
       <div className="mt-4 flex flex-wrap gap-2 sm:gap-3">
@@ -272,7 +244,6 @@ export default function Home() {
               <option value="Serra Talhada - PE">Serra Talhada - PE</option>
               <option value="Triunfo - PE">Triunfo - PE</option>
             </select>
-
           </div>
         </div>
 
@@ -293,83 +264,83 @@ export default function Home() {
         )}
 
         <form
-        onSubmit={handleFormSubmit}
-        noValidate
-        className="mt-4 flex flex-col gap-3 rounded-xl border border-stone-200 bg-stone-50/60 p-4"
-      >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div>
-            <label htmlFor="pet-nome" className="block text-xs font-semibold text-stone-800">
-              Nome do pet
-            </label>
-            <input
-              id="pet-nome"
-              type="text"
-              value={novoNome}
-              aria-invalid={Boolean(formError && !novoNome.trim())}
-              aria-describedby={formError ? "pet-form-error" : undefined}
-              placeholder="Ex: Julin"
-              onChange={(e) => {
-                setNovoNome(e.target.value);
-                if (formError) setFormError(null);
-              }}
-              className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
-            />
+          onSubmit={handleFormSubmit}
+          noValidate
+          className="mt-4 flex flex-col gap-3 rounded-xl border border-stone-200 bg-stone-50/60 p-4"
+        >
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label htmlFor="pet-nome" className="block text-xs font-semibold text-stone-800">
+                Nome do pet
+              </label>
+              <input
+                id="pet-nome"
+                type="text"
+                value={novoNome}
+                aria-invalid={Boolean(formError && !novoNome.trim())}
+                aria-describedby={formError ? "pet-form-error" : undefined}
+                placeholder="Ex: Julin"
+                onChange={(e) => {
+                  setNovoNome(e.target.value);
+                  if (formError) setFormError(null);
+                }}
+                className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="pet-especie" className="block text-xs font-semibold text-stone-800">
+                Espécie
+              </label>
+              <input
+                id="pet-especie"
+                type="text"
+                value={novaEspecie}
+                aria-invalid={Boolean(formError && !novaEspecie.trim())}
+                aria-describedby={formError ? "pet-form-error" : undefined}
+                onChange={(e) => {
+                  setNovaEspecie(e.target.value);
+                  if (formError) setFormError(null);
+                }}
+                className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="pet-cidade" className="block text-xs font-semibold text-stone-800">
+                Cidade
+              </label>
+              <input
+                id="pet-cidade"
+                type="text"
+                value={novaCidade}
+                aria-invalid={Boolean(formError && !novaCidade.trim())}
+                aria-describedby={formError ? "pet-form-error" : undefined}
+                onChange={(e) => {
+                  setNovaCidade(e.target.value);
+                  if (formError) setFormError(null);
+                }}
+                className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+              />
+            </div>
           </div>
 
-          <div>
-            <label htmlFor="pet-especie" className="block text-xs font-semibold text-stone-800">
-              Espécie
-            </label>
-            <input
-              id="pet-especie"
-              type="text"
-              value={novaEspecie}
-              aria-invalid={Boolean(formError && !novaEspecie.trim())}
-              aria-describedby={formError ? "pet-form-error" : undefined}
-              onChange={(e) => {
-                setNovaEspecie(e.target.value);
-                if (formError) setFormError(null);
-              }}
-              className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
-            />
+          {formError && (
+            <p id="pet-form-error" role="alert" className="text-xs font-medium text-red-700">
+              {formError}
+            </p>
+          )}
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full rounded-lg bg-[#E5A93B] px-4 py-2 text-sm font-medium text-[#2B2118] hover:bg-[#d69a2e] disabled:opacity-60 sm:w-auto"
+            >
+              {isSubmitting ? "Salvando..." : "Cadastrar pet"}
+            </button>
           </div>
-
-          <div>
-            <label htmlFor="pet-cidade" className="block text-xs font-semibold text-stone-800">
-              Cidade
-            </label>
-            <input
-              id="pet-cidade"
-              type="text"
-              value={novaCidade}
-              aria-invalid={Boolean(formError && !novaCidade.trim())}
-              aria-describedby={formError ? "pet-form-error" : undefined}
-              onChange={(e) => {
-                setNovaCidade(e.target.value);
-                if (formError) setFormError(null);
-              }}
-              className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
-            />
-          </div>
-        </div>
-
-        {formError && (
-          <p id="pet-form-error" role="alert" className="text-xs font-medium text-red-700">
-            {formError}
-          </p>
-        )}
-
-        <div className="flex justify-end">
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-lg bg-[#E5A93B] px-4 py-2 text-sm font-medium text-[#2B2118] hover:bg-[#d69a2e] disabled:opacity-60 sm:w-auto"
-          >
-            {isSubmitting ? "Salvando..." : "Cadastrar pet"}
-          </button>
-        </div>
-      </form>
+        </form>
 
         <ul className="mt-4 flex flex-col gap-3">
           {petsFiltrados.map((pet) => (

@@ -20,7 +20,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-[#F2EBDD]/95 text-[#30291F] backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-slate-100 bg-[#F6EAD4] text-[#30291F] backdrop-blur-md">
       <div className="mx-auto flex min-h-20 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         {/* Logo e Título */}
         <Link
@@ -31,7 +31,7 @@ export function Header() {
           <img
             src={Logo}
             alt="Logo PataNova"
-            className="w-11 shrink-0 rounded-xl bg-[#FFFCF7] p-1 sm:w-13"
+            className="w-11 shrink-0 rounded-xl bg-[#F6EAD4] p-1 sm:w-13"
           />
 
           <div className="flex w-fit flex-col">

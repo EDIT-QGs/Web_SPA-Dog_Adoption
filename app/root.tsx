@@ -47,8 +47,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Header/>
 
         {/* Área de Conteúdo */}
-        <main className="flex-1 w-full max-w-5xl mx-auto p-6 md:p-8 animate-in fade-in duration-500">
-          <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
+        <main className="flex-1 w-full max-w mx-auto   animate-in fade-in duration-500">
+          <div className="bg-[#F6EAD4]  shadow-sm border border-slate-100">
             {children}
           </div>
         </main>

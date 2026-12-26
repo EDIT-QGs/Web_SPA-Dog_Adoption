@@ -27,8 +27,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   floatingBadgeSubtext = "Adoção responsável",
 }) => {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-amber-50/70 via-stone-50 to-white py-12 md:py-20">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
+    <section className="relative overflow-hidden bg-linear-to-b from-amber-50/70 via-stone-50 to-white py-12 md:py-10">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
         {/* Coluna de texto e CTAs */}
         <div className="space-y-6 text-center lg:col-span-7 lg:text-left">
           <Badge variant="warning" label="PataNova • Adoção Responsável" />
@@ -62,7 +62,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         {/* Coluna da imagem arredondada + selo flutuante */}
         <div className="relative mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] border-4 border-white shadow-xl">
+          <div className="relative aspect-4/3 overflow-hidden rounded-4xl border-4 border-white shadow-xl">
             <img
               src={imageSrc}
               alt={imageAlt}
